@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OSIS SMK BINA PUTRA JAKARTA</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        /* Override Blogger Default Styles */
+        #BloggerAppWrapper {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background-color: white; z-index: 9999999; overflow-y: auto;
+        }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        /* SWR Loading Indicator */
+        .swr-updating { animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+        .tab-active { border-bottom: 3px solid #005f73; color: #005f73; font-weight: 600; }
+        .tab-inactive { color: #64748b; font-weight: 500; }
+        /* Slider Transition */
+        #hero-slider { transition: transform 0.5s ease-in-out; }
+    </style>
+</head>
+<body>
+<div id="BloggerAppWrapper">
+    <!-- KONFIGURASI APLIKASI -->
+    <script>
+        // UBAH IS_PREVIEW KE false JIKA AKAN DI-DEPLOY KE BLOGGER
+        const IS_PREVIEW = true; 
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbxd4KHyGswxtBvdD0svR5iau88Mg-A0JD8ZU1KZGTu-dlzlO5cI1fUKQLKfqVxBcw3g/exec";
+    </script>
+
+    <!-- Thumbnail Postingan (Hidden for Blogger SEO) -->
+    <div style="display:none;">
+        <img src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=1200&auto=format&fit=crop" alt="Thumbnail OSIS">
+    </div>
+
+    <!-- NAVBAR -->
+    <nav class="bg-white border-b border-gray-100 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <!-- Logo & Brand -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="navigate('dashboard')">
+                    <img src="https://lh3.googleusercontent.com/d/1LcmJK4nHAvJEEDoVbTh7KU44eCGAQszZ" alt="Logo SMK Bina Putra" class="w-12 h-12 object-contain" onerror="this.src='https://ui-avatars.com/api/?name=SMK&background=800000&color=fff'">
+                    <div class="hidden sm:flex flex-col justify-center">
+                        <span class="font-bold text-gray-800 text-lg leading-tight">OSIS OFFICIAL</span>
+                        <span class="text-xs font-bold text-[#007f8a] tracking-wide">SMK BINA PUTRA JAKARTA</span>
+                    </div>
+                </div>
+
+                <!-- Navigation Links -->
+                <div class="hidden md:flex space-x-8 h-full items-center">
+                    <button onclick="navigate('dashboard')" id="nav-dashboard" class="tab-active h-full px-1 pt-1 mt-1 transition-colors">Dashboard</button>
+                    <button onclick="navigate('ekskul')" id="nav-ekskul" class="tab-inactive h-full px-1 pt-1 mt-1 hover:text-gray-900 transition-colors">Ekskul</button>
+                    <button onclick="navigate('kegiatan')" id="nav-kegiatan" class="tab-inactive h-full px-1 pt-1 mt-1 hover:text-gray-900 transition-colors">Kegiatan</button>
+                    <button onclick="navigate('galeri')" id="nav-galeri" class="tab-inactive h-full px-1 pt-1 mt-1 hover:text-gray-900 transition-colors">Galeri</button>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex items-center gap-4">
+                    <button onclick="forceRevalidate()" class="text-gray-500 hover:text-gray-900 transition-colors" title="Refresh Data">
+                        <i class="ph ph-arrows-clockwise text-xl" id="refresh-icon"></i>
+                    </button>
+                    <button id="btn-login-trigger" onclick="openLoginModal()" class="bg-[#002f4a] hover:bg-[#001f33] text-white px-5 py-2.5 rounded-full font-semibold text-sm transition-colors flex items-center gap-2">
+                        <i class="ph ph-shield-check text-lg"></i> Admin
+                    </button>
+                    <!-- Mobile Menu Button -->
+                    <button class="md:hidden text-gray-500" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
+                        <i class="ph ph-list text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-gray-100 px-4 py-2 space-y-2 pb-4 shadow-lg absolute w-full">
+            <button onclick="navigate('dashboard')" class="block w-full text-left font-medium text-[#005f73] py-2">Dashboard</button>
+            <button onclick="navigate('ekskul')" class="block w-full text-left font-medium text-gray-600 py-2">Ekskul</button>
+            <button onclick="navigate('kegiatan')" class="block w-full text-left font-medium text-gray-600 py-2">Kegiatan</button>
+            <button onclick="navigate('galeri')" class="block w-full text-left font-medium text-gray-600 py-2">Galeri</button>
+        </div>
+    </nav>
+
+    <!-- MAIN SPA CONTENT -->
+    <main class="w-full bg-[#f8fafc] min-h-screen pb-20">
+        
+        <!-- =================== DASHBOARD VIEW =================== -->
+        <div id="view-dashboard" class="spa-view block">
+            <!-- Hero Section with Slider -->
+            <div class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 mt-2">
+                <div class="relative w-full h-[350px] md:h-[450px] rounded-3xl overflow-hidden shadow-md group">
+                    
+                    <!-- Slider Container -->
+                    <div id="hero-slider" class="flex h-full w-full">
+                        <!-- SWR Injected Images -->
+                    </div>
+
+                    <!-- Slider Controls & Overlay -->
+                    <div class="absolute inset-0 bg-black bg-opacity-20 flex flex-col justify-between pointer-events-none">
+                        <!-- Arrows -->
+                        <div class="flex justify-between items-center h-full px-4 w-full pointer-events-auto opacity-0 group-hover:opacity-100 transition-opacity">
+                            <button onclick="prevSlide()" class="bg-white bg-opacity-50 hover:bg-opacity-100 text-gray-800 rounded-full p-2 transition-all"><i class="ph ph-caret-left text-2xl"></i></button>
+                            <button onclick="nextSlide()" class="bg-white bg-opacity-50 hover:bg-opacity-100 text-gray-800 rounded-full p-2 transition-all"><i class="ph ph-caret-right text-2xl"></i></button>
+                        </div>
+                        
+                        <!-- CTA Button -->
+                        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                            <button onclick="openDaftarEkskulModal()" class="bg-[#007f8a] hover:bg-[#006f79] text-white px-8 py-4 rounded-lg font-bold text-lg shadow-lg transition-transform transform hover:scale-105 pointer-events-auto">
+                                Daftar Ekskul Baru
+                            </button>
+                        </div>
+
+                        <!-- Dots -->
+                        <div class="flex justify-center pb-6 gap-2 w-full" id="slider-dots">
+                            <!-- Dots injected via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pengurus OSIS -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+                <h2 class="text-2xl font-bold text-[#002f4a] mb-6">Pengurus OSIS</h2>
+                <div class="flex overflow-x-auto hide-scrollbar gap-4 pb-4" id="container-pengurus">
+                    <div class="w-48 flex-shrink-0 animate-pulse bg-gray-200 h-64 rounded-xl"></div>
+                </div>
+            </div>
+
+            <!-- Statistik -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="container-stats"></div>
+            </div>
+
+            <!-- Agenda & Kegiatan -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
+                <div class="flex justify-between items-end mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-[#002f4a]">Agenda & Kegiatan Terbaru</h2>
+                        <p class="text-gray-500 text-sm mt-1">Jadwal kegiatan mendatang dari OSIS dan seluruh Ekskul.</p>
+                    </div>
+                    <button onclick="navigate('kegiatan')" class="text-[#007f8a] font-semibold text-sm hover:underline flex items-center gap-1 hidden sm:flex">
+                        Lihat Semua <i class="ph ph-arrow-right"></i>
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="container-agenda"></div>
+            </div>
+
+            <!-- Galeri -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 mb-12">
+                <div class="flex justify-between items-end mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-[#002f4a]">Galeri OSIS & Ekskul</h2>
+                    </div>
+                    <button onclick="navigate('galeri')" class="text-[#007f8a] font-semibold text-sm hover:underline flex items-center gap-1 hidden sm:flex">
+                        Lihat Semua <i class="ph ph-arrow-right"></i>
+                    </button>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="container-galeri"></div>
+            </div>
+        </div>
+
+        <!-- =================== EKSKUL VIEW =================== -->
+        <div id="view-ekskul" class="spa-view hidden max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 mt-4">
+            <h2 class="text-3xl font-bold text-[#002f4a] mb-2">Daftar Ekstrakurikuler</h2>
+            <p class="text-gray-500 mb-8">Pilih dan kembangkan bakatmu di ekstrakurikuler SMK Bina Putra.</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="page-ekskul-list"></div>
+        </div>
+
+        <!-- =================== KEGIATAN VIEW =================== -->
+        <div id="view-kegiatan" class="spa-view hidden max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 mt-4">
+            <h2 class="text-3xl font-bold text-[#002f4a] mb-2">Semua Kegiatan</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8" id="page-kegiatan-list"></div>
+        </div>
+
+        <!-- =================== GALERI VIEW =================== -->
+        <div id="view-galeri" class="spa-view hidden max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 mt-4">
+            <h2 class="text-3xl font-bold text-[#002f4a] mb-8">Galeri Lengkap</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="page-galeri-list"></div>
+        </div>
+        
+        <!-- =================== ADMIN DASHBOARD VIEW =================== -->
+        <div id="view-admin" class="spa-view hidden max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 mt-4">
+            <div class="flex justify-between items-center mb-8 bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <div>
+                    <h2 class="text-2xl font-bold text-[#002f4a]">Panel Administrasi</h2>
+                    <p class="text-gray-500 text-sm">Kelola Konten Website OSIS.</p>
+                </div>
+                <button onclick="doLogout()" class="bg-red-50 text-red-600 px-4 py-2 rounded-lg font-medium hover:bg-red-100 transition-colors flex items-center gap-2">
+                    <i class="ph ph-sign-out"></i> Keluar
+                </button>
+            </div>
+
+            <!-- TABS ADMIN -->
+            <div class="flex gap-4 mb-6 border-b border-gray-200">
+                <button onclick="switchAdminTab('pendaftaran')" id="tab-adm-pendaftaran" class="pb-2 border-b-2 border-[#007f8a] text-[#007f8a] font-bold">Verifikasi Daftar</button>
+                <button onclick="switchAdminTab('slider')" id="tab-adm-slider" class="pb-2 border-b-2 border-transparent text-gray-500 font-medium hover:text-gray-800">Slider Utama</button>
+                <button onclick="switchAdminTab('pengurus')" id="tab-adm-pengurus" class="pb-2 border-b-2 border-transparent text-gray-500 font-medium hover:text-gray-800">Pengurus OSIS</button>
+                <button onclick="switchAdminTab('agenda')" id="tab-adm-agenda" class="pb-2 border-b-2 border-transparent text-gray-500 font-medium hover:text-gray-800">Agenda</button>
+                <button onclick="switchAdminTab('ekskul')" id="tab-adm-ekskul" class="pb-2 border-b-2 border-transparent text-gray-500 font-medium hover:text-gray-800">Ekskul</button>
+                <button onclick="switchAdminTab('absensi')" id="tab-adm-absensi" class="pb-2 border-b-2 border-transparent text-gray-500 font-medium hover:text-gray-800">Absen Pelatih</button>
+            </div>
+
+            <!-- ADMIN: PENDAFTARAN -->
+            <div id="adm-pendaftaran" class="admin-panel block bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <h3 class="font-bold text-lg mb-4 text-[#002f4a]">Pendaftaran Ekskul (Menunggu Verifikasi)</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-50 text-gray-500 text-sm">
+                                <th class="p-3 rounded-tl-lg">Nama Siswa</th>
+                                <th class="p-3">Kelas</th>
+                                <th class="p-3">Pilihan Ekskul</th>
+                                <th class="p-3 rounded-tr-lg">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-pendaftaran"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ADMIN: SLIDER (7 GAMBAR) -->
+            <div id="adm-slider" class="admin-panel hidden bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <h3 class="font-bold text-lg mb-4 text-[#002f4a]">Kelola 7 Gambar Slider Utama</h3>
+                <p class="text-sm text-gray-500 mb-4">Masukkan URL gambar untuk ditampilkan secara bergantian di halaman depan.</p>
+                <form onsubmit="handleOptimisticUpdateSlider(event)">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="form-slider-inputs">
+                        <!-- Inputs generated by JS -->
+                    </div>
+                    <button type="submit" class="mt-6 bg-[#007f8a] text-white px-6 py-3 rounded-lg font-bold hover:bg-[#006f79]">
+                        Simpan Perubahan Slider
+                    </button>
+                </form>
+            </div>
+
+            <!-- ADMIN: PENGURUS -->
+            <div id="adm-pengurus" class="admin-panel hidden bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-bold text-lg text-[#002f4a]">Daftar Pengurus OSIS</h3>
+                    <button onclick="openFormPengurus(null)" class="bg-[#002f4a] text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-[#001f33]"><i class="ph ph-plus"></i> Tambah Pengurus</button>
+                </div>
+                
+                <!-- Form Add/Edit Pengurus (Inline) -->
+                <div id="form-pengurus-wrapper" class="hidden bg-gray-50 p-4 rounded-xl mb-6 border border-gray-200">
+                    <h4 class="font-bold text-gray-800 mb-3" id="title-form-pengurus">Tambah Pengurus</h4>
+                    <form onsubmit="handleOptimisticSavePengurus(event)" class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+                        <input type="hidden" id="p-id">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">Nama Lengkap</label>
+                            <input type="text" id="p-nama" required class="w-full border border-gray-300 rounded p-2 text-sm outline-none focus:ring-1 focus:ring-[#007f8a]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">Jabatan</label>
+                            <input type="text" id="p-jabatan" placeholder="Ketua / Sekretaris" required class="w-full border border-gray-300 rounded p-2 text-sm outline-none focus:ring-1 focus:ring-[#007f8a]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">URL Foto (.jpg/.png)</label>
+                            <input type="text" id="p-foto" required class="w-full border border-gray-300 rounded p-2 text-sm outline-none focus:ring-1 focus:ring-[#007f8a]">
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded text-sm font-bold hover:bg-green-700 w-full">Simpan</button>
+                            <button type="button" onclick="closeFormPengurus()" class="bg-gray-300 text-gray-800 px-4 py-2 rounded text-sm font-bold hover:bg-gray-400">Batal</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-50 text-gray-500 text-sm">
+                                <th class="p-3 rounded-tl-lg">Foto</th>
+                                <th class="p-3">Nama</th>
+                                <th class="p-3">Jabatan</th>
+                                <th class="p-3 rounded-tr-lg text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-admin-pengurus"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ADMIN: AGENDA -->
+            <div id="adm-agenda" class="admin-panel hidden bg-white p-6 rounded-2xl shadow-sm border border-gray-100 h-fit w-full md:max-w-md">
+                <h3 class="font-bold text-lg mb-4 text-[#002f4a]">Tambah Agenda Baru</h3>
+                <form id="form-add-agenda" onsubmit="handleOptimisticAddAgenda(event)">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Judul Kegiatan</label>
+                        <input type="text" id="ag-judul" required class="w-full border border-gray-300 rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-[#007f8a]">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal</label>
+                        <input type="text" id="ag-tanggal" placeholder="Contoh: 12 Mei 2026" required class="w-full border border-gray-300 rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-[#007f8a]">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Kategori / Ekskul</label>
+                        <input type="text" id="ag-kategori" placeholder="Contoh: SENI PERAN" required class="w-full border border-gray-300 rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-[#007f8a]">
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Lokasi</label>
+                        <input type="text" id="ag-lokasi" required class="w-full border border-gray-300 rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-[#007f8a]">
+                    </div>
+                    <button type="submit" class="w-full bg-[#007f8a] text-white py-3 rounded-lg font-bold hover:bg-[#006f79] flex justify-center items-center gap-2">
+                        <i class="ph ph-plus-circle text-lg"></i> Tambah Agenda
+                    </button>
+                </form>
+            </div>
+
+            <!-- ADMIN: EKSKUL -->
+            <div id="adm-ekskul" class="admin-panel hidden bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-bold text-lg text-[#002f4a]">Kelola Ekstrakurikuler</h3>
+                    <button onclick="openFormEkskul()" class="bg-[#002f4a] text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-[#001f33]"><i class="ph ph-plus"></i> Tambah Ekskul</button>
+                </div>
+                
+                <div id="form-ekskul-wrapper" class="hidden bg-gray-50 p-4 rounded-xl mb-6 border border-gray-200">
+                    <h4 class="font-bold text-gray-800 mb-3">Tambah Ekskul Baru</h4>
+                    <form onsubmit="handleOptimisticSaveEkskul(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">Nama Ekskul</label>
+                            <input type="text" id="e-nama" required class="w-full border border-gray-300 rounded p-2 text-sm outline-none focus:ring-1 focus:ring-[#007f8a]">
+                        </div>
+                        <div class="flex gap-2 md:col-span-2">
+                            <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded text-sm font-bold hover:bg-green-700 w-full">Simpan</button>
+                            <button type="button" onclick="closeFormEkskul()" class="bg-gray-300 text-gray-800 px-4 py-2 rounded text-sm font-bold hover:bg-gray-400">Batal</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-50 text-gray-500 text-sm">
+                                <th class="p-3 rounded-tl-lg">Nama Ekskul</th>
+                                <th class="p-3 rounded-tr-lg text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-admin-ekskul"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ADMIN: ABSENSI PELATIH -->
+            <div id="adm-absensi" class="admin-panel hidden bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <h3 class="font-bold text-lg mb-4 text-[#002f4a]">Absensi & Bukti Kegiatan Pelatih</h3>
+                
+                <div class="bg-gray-50 p-4 rounded-xl mb-6 border border-gray-200">
+                    <h4 class="font-bold text-gray-800 mb-3">Isi Kehadiran Pelatih</h4>
+                    <form onsubmit="handleOptimisticSaveAbsensi(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">Tanggal</label>
+                            <input type="date" id="ab-tanggal" required class="w-full border border-gray-300 rounded p-2 text-sm outline-none focus:ring-1 focus:ring-[#007f8a]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">Nama Pelatih</label>
+                            <input type="text" id="ab-pelatih" required class="w-full border border-gray-300 rounded p-2 text-sm outline-none focus:ring-1 focus:ring-[#007f8a]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">Ekskul</label>
+                            <select id="ab-ekskul" required class="w-full border border-gray-300 rounded p-2 text-sm outline-none focus:ring-1 focus:ring-[#007f8a]"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">URL Foto Bukti Kegiatan (.jpg/.png)</label>
+                            <input type="text" id="ab-foto" placeholder="https://..." required class="w-full border border-gray-300 rounded p-2 text-sm outline-none focus:ring-1 focus:ring-[#007f8a]">
+                        </div>
+                        <div class="md:col-span-2 mt-2">
+                            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded text-sm font-bold hover:bg-blue-700 w-full"><i class="ph ph-check-circle"></i> Kirim Absensi & Bukti</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-50 text-gray-500 text-sm">
+                                <th class="p-3 rounded-tl-lg">Tanggal</th>
+                                <th class="p-3">Pelatih</th>
+                                <th class="p-3">Ekskul</th>
+                                <th class="p-3 rounded-tr-lg">Bukti Kegiatan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-admin-absensi"></tbody>
+                    </table>
+                </div>
+            </div>
+            
+        </div>
+    </main>
+
+    <!-- MODAL: LOGIN -->
+    <div id="modal-login" class="hidden fixed inset-0 bg-gray-900 bg-opacity-50 z-[99999999] flex justify-center items-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl relative">
+            <button onclick="closeModal('modal-login')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-700">
+                <i class="ph ph-x text-2xl"></i>
+            </button>
+            <div class="p-8">
+                <div class="text-center mb-8">
+                    <div class="w-16 h-16 bg-[#002f4a] rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="ph ph-shield-check text-3xl text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800">Login Admin</h3>
+                    <p class="text-sm text-gray-500 mt-1">Gunakan akun admin untuk mengelola web.</p>
+                </div>
+                <form onsubmit="doLogin(event)">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                        <input type="text" id="login-user" value="admin" required class="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-[#007f8a]">
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                        <input type="password" id="login-pass" value="edudigital" required class="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-[#007f8a]">
+                    </div>
+                    <button type="submit" class="w-full bg-[#002f4a] text-white py-3 rounded-lg font-bold hover:bg-[#001f33] transition-colors" id="btn-login-submit">
+                        Masuk Sistem
+                    </button>
+                    <p id="login-msg" class="text-red-500 text-sm text-center mt-3 hidden">Username atau password salah!</p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: DAFTAR EKSKUL -->
+    <div id="modal-daftar" class="hidden fixed inset-0 bg-gray-900 bg-opacity-50 z-[99999999] flex justify-center items-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-2xl relative">
+            <button onclick="closeModal('modal-daftar')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-700">
+                <i class="ph ph-x text-2xl"></i>
+            </button>
+            <div class="p-8">
+                <h3 class="text-2xl font-bold text-gray-800 mb-2">Daftar Ekskul Baru</h3>
+                <p class="text-sm text-gray-500 mb-6">Isi formulir ini untuk bergabung dengan ekstrakurikuler pilihanmu.</p>
+                <form onsubmit="submitPendaftaran(event)">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label>
+                        <input type="text" id="reg-nama" required class="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-[#007f8a]">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Kelas</label>
+                        <input type="text" id="reg-kelas" required class="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-[#007f8a]">
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Pilih Ekskul</label>
+                        <select id="reg-ekskul" required class="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-[#007f8a]">
+                            <!-- Dinamis via JS -->
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full bg-[#007f8a] text-white py-3 rounded-lg font-bold hover:bg-[#006f79] transition-colors" id="btn-reg-submit">
+                        Kirim Pendaftaran
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // 1. STATE MANAGEMENT & DUMMY DATA
+    // ==========================================
+    const DUMMY_DATA = {
+        slider_images: [
+            "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=1200&auto=format&fit=crop",
+            "https://images.unsplash.com/photo-1540569014015-19a7be504e3a?q=80&w=1200&auto=format&fit=crop",
+            "https://images.unsplash.com/photo-1577896851231-70ef18881754?q=80&w=1200&auto=format&fit=crop",
+            "https://images.unsplash.com/photo-1525926477800-7a3b10316ac6?q=80&w=1200&auto=format&fit=crop",
+            "https://images.unsplash.com/photo-1511629091441-ee46146481b6?q=80&w=1200&auto=format&fit=crop",
+            "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=1200&auto=format&fit=crop",
+            "https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?q=80&w=1200&auto=format&fit=crop"
+        ],
+        pengurus: [
+            { id: 101, nama: "SASA", jabatan: "KETUA", foto: "https://ui-avatars.com/api/?name=Sasa&background=random" },
+            { id: 102, nama: "YAYU VERANIKA", jabatan: "SEKRETARIS", foto: "https://ui-avatars.com/api/?name=Yayu+Veranika&background=random" },
+            { id: 103, nama: "ICAL PERMANA", jabatan: "WAKA 1", foto: "https://ui-avatars.com/api/?name=Ical+Permana&background=random" },
+            { id: 104, nama: "Salsabila", jabatan: "WAKA II", foto: "https://ui-avatars.com/api/?name=Salsabila&background=random" },
+            { id: 105, nama: "RANGGA HERIANTO", jabatan: "WAKA III", foto: "https://ui-avatars.com/api/?name=Rangga+Herianto&background=random" },
+        ],
+        stats: { total_ekskul: 6, ekskul_aktif: 6, menunggu_verif: 0, total_kegiatan: 3 },
+        agenda: [
+            { tanggal: "12 Mei 2026", judul: "Pentas seni Lakon Kumbakarna...", kategori: "SENI PERAN", lokasi: "Aula lembayung" },
+            { tanggal: "29 Mei 2026", judul: "Pelantikan bantara angkatan 3", kategori: "PRAMUKA", lokasi: "Lapang Utama" },
+            { tanggal: "Sat Apr 11 2026", judul: "Lomba LPBB TK SMP SE Jabar", kategori: "PASKIBRA", lokasi: "Lapang Utama" }
+        ],
+        galeri: [
+            "https://images.unsplash.com/photo-1540569014015-19a7be504e3a?q=80&w=400&auto=format&fit=crop",
+            "https://images.unsplash.com/photo-1525926477800-7a3b10316ac6?q=80&w=400&auto=format&fit=crop",
+            "https://images.unsplash.com/photo-1577896851231-70ef18881754?q=80&w=400&auto=format&fit=crop",
+            "https://images.unsplash.com/photo-1511629091441-ee46146481b6?q=80&w=400&auto=format&fit=crop"
+        ],
+        pendaftaran: [
+            { id: 1, nama: "Budi Santoso", kelas: "X RPL 1", ekskul: "Pramuka" },
+            { id: 2, nama: "Siti Aminah", kelas: "X TKJ 2", ekskul: "Seni Peran" }
+        ],
+        ekskul: [
+            { id: 1, nama: "PRAMUKA" }, { id: 2, nama: "PASKIBRA" }, { id: 3, nama: "SENI PERAN" }, { id: 4, nama: "FUTSAL" }
+        ],
+        absensi: [
+            { id: 1, tanggal: "2026-06-01", pelatih: "Kak Budi", ekskul: "PRAMUKA", foto: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=400" }
+        ]
+    };
+
+    let AppState = {
+        data: null,
+        isAdmin: false
+    };
+
+    // Hero Slider State
+    let currentSlide = 0;
+    let slideInterval;
+
+    // ==========================================
+    // 2. SWR (STALE-WHILE-REVALIDATE) CORE
+    // ==========================================
+    function initSWR() {
+        const cached = localStorage.getItem('osis_data_cache');
+        if (cached) {
+            AppState.data = JSON.parse(cached);
+            renderAll(AppState.data);
+            console.log("SWR: Rendered from Cache");
+        } else {
+            AppState.data = DUMMY_DATA;
+            renderAll(AppState.data);
+        }
+        revalidateData();
+    }
+
+    async function revalidateData() {
+        const icon = document.getElementById('refresh-icon');
+        icon.classList.add('animate-spin');
+
+        if (IS_PREVIEW) {
+            setTimeout(() => {
+                AppState.data = DUMMY_DATA;
+                localStorage.setItem('osis_data_cache', JSON.stringify(AppState.data));
+                renderAll(AppState.data);
+                icon.classList.remove('animate-spin');
+                console.log("SWR: Revalidated Preview");
+            }, 1000);
+            return;
+        }
+
+        try {
+            const response = await fetch(`${GAS_URL}?action=read`);
+            const result = await response.json();
+            if (result.status === 'success') {
+                AppState.data = result.data;
+                localStorage.setItem('osis_data_cache', JSON.stringify(AppState.data));
+                renderAll(AppState.data);
+            }
+        } catch (error) {
+            console.error("SWR Fetch Error:", error);
+        } finally {
+            icon.classList.remove('animate-spin');
+        }
+    }
+    function forceRevalidate() { revalidateData(); }
+
+    // ==========================================
+    // 3. RENDER FUNCTIONS
+    // ==========================================
+    function renderAll(data) {
+        renderSlider(data.slider_images);
+        renderPengurus(data.pengurus);
+        renderStats(data.stats);
+        renderAgenda(data.agenda);
+        renderGaleri(data.galeri);
+        renderAdminPendaftaran(data.pendaftaran);
+        renderAdminSliderForm(data.slider_images);
+        renderAdminPengurus(data.pengurus);
+        renderEkskulData(data.ekskul);
+        renderAdminAbsensi(data.absensi);
+    }
+
+    // --- EKSKUL & ABSENSI ---
+    function renderEkskulData(ekskul) {
+        if(!ekskul) return;
+        // Update Admin Table
+        document.getElementById('table-admin-ekskul').innerHTML = ekskul.map(e => `
+            <tr class="border-b border-gray-50">
+                <td class="p-3 font-medium text-gray-800">${e.nama}</td>
+                <td class="p-3 text-right">
+                    <button onclick="handleOptimisticDeleteEkskul(${e.id})" class="text-red-600 hover:bg-red-50 p-1.5 rounded"><i class="ph-fill ph-trash text-lg"></i></button>
+                </td>
+            </tr>
+        `).join('');
+        
+        // Update Public Page
+        document.getElementById('page-ekskul-list').innerHTML = ekskul.map(e => `
+            <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm text-center">
+                <div class="w-16 h-16 bg-[#f0f9fa] text-[#007f8a] rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-bold">${e.nama.charAt(0)}</div>
+                <h3 class="font-bold text-gray-800 text-lg">${e.nama}</h3>
+                <button onclick="openDaftarEkskulModal()" class="mt-4 text-sm text-[#007f8a] border border-[#007f8a] px-4 py-2 rounded-lg hover:bg-[#007f8a] hover:text-white transition-colors w-full">Daftar</button>
+            </div>
+        `).join('');
+
+        // Update Select Dropdowns
+        const options = ekskul.map(e => `<option value="${e.nama}">${e.nama}</option>`).join('');
+        document.getElementById('reg-ekskul').innerHTML = options;
+        document.getElementById('ab-ekskul').innerHTML = options;
+        
+        // Update Stats Optmistis
+        AppState.data.stats.total_ekskul = ekskul.length;
+        AppState.data.stats.ekskul_aktif = ekskul.length;
+        renderStats(AppState.data.stats);
+    }
+
+    function renderAdminAbsensi(absensi) {
+        if(!absensi) return;
+        document.getElementById('table-admin-absensi').innerHTML = absensi.map(a => `
+            <tr class="border-b border-gray-50">
+                <td class="p-3 text-gray-600 text-sm whitespace-nowrap">${a.tanggal}</td>
+                <td class="p-3 font-medium text-gray-800">${a.pelatih}</td>
+                <td class="p-3 text-[#007f8a] font-bold text-xs">${a.ekskul}</td>
+                <td class="p-3">
+                    <a href="${a.foto}" target="_blank" class="text-blue-600 hover:underline flex items-center gap-1 text-sm bg-blue-50 px-2 py-1 rounded inline-flex"><i class="ph ph-image"></i> Lihat Bukti</a>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    // --- Slider Render ---
+    function renderSlider(images) {
+        if(!images || images.length === 0) return;
+        const slider = document.getElementById('hero-slider');
+        const dots = document.getElementById('slider-dots');
+        
+        slider.innerHTML = images.map(img => `<img src="${img}" class="w-full h-full object-cover flex-shrink-0" onerror="this.src='https://via.placeholder.com/1200x450?text=Image+Not+Found'">`).join('');
+        dots.innerHTML = images.map((_, i) => `<div class="w-2 h-2 rounded-full transition-colors ${i===0 ? 'bg-white' : 'bg-white bg-opacity-40'}"></div>`).join('');
+        
+        currentSlide = 0;
+        updateSlidePosition();
+        
+        clearInterval(slideInterval);
+        slideInterval = setInterval(nextSlide, 5000); // Ganti gambar tiap 5 detik
+    }
+
+    function updateSlidePosition() {
+        const slider = document.getElementById('hero-slider');
+        const dots = document.getElementById('slider-dots').children;
+        if(!slider || slider.children.length === 0) return;
+        
+        slider.style.transform = `translateX(-${currentSlide * 100}%)`;
+        
+        Array.from(dots).forEach((dot, i) => {
+            dot.className = `w-2 h-2 rounded-full transition-colors ${i===currentSlide ? 'bg-white' : 'bg-white bg-opacity-40'}`;
+        });
+    }
+
+    function nextSlide() {
+        const totalSlides = AppState.data.slider_images.length;
+        currentSlide = (currentSlide + 1) % totalSlides;
+        updateSlidePosition();
+    }
+    
+    function prevSlide() {
+        const totalSlides = AppState.data.slider_images.length;
+        currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+        updateSlidePosition();
+    }
+
+    // --- Other Renders ---
+    function renderPengurus(pengurus) {
+        document.getElementById('container-pengurus').innerHTML = pengurus.map(p => `
+            <div class="w-48 flex-shrink-0 bg-white border border-gray-100 rounded-2xl p-6 text-center shadow-sm hover:shadow-md transition-shadow">
+                <img src="${p.foto}" class="w-24 h-24 rounded-full mx-auto mb-4 border-4 border-gray-50 object-cover" onerror="this.src='https://ui-avatars.com/api/?name=${p.nama}'">
+                <h3 class="font-bold text-gray-800 text-[15px] uppercase truncate" title="${p.nama}">${p.nama}</h3>
+                <div class="mt-2 bg-[#e0f2f1] text-[#007f8a] text-xs font-bold py-1.5 px-3 rounded-full uppercase truncate">${p.jabatan}</div>
+            </div>
+        `).join('');
+    }
+
+    function renderStats(stats) {
+        const icons = ['users-three', 'check-circle', 'clipboard-text', 'calendar-blank'];
+        const labels = ['Total Ekskul', 'Ekskul Aktif', 'Menunggu Verifikasi', 'Total Kegiatan'];
+        const values = [stats.total_ekskul, stats.ekskul_aktif, stats.menunggu_verif, stats.total_kegiatan];
+        document.getElementById('container-stats').innerHTML = values.map((val, i) => `
+            <div class="bg-white border border-gray-100 rounded-2xl p-6 text-center shadow-sm flex flex-col items-center justify-center h-32">
+                <i class="ph ph-${icons[i]} text-[#005f73] text-3xl mb-2"></i>
+                <div class="text-3xl font-extrabold text-gray-800">${val}</div>
+                <div class="text-sm font-medium text-gray-500 mt-1">${labels[i]}</div>
+            </div>
+        `).join('');
+    }
+
+    function renderAgenda(agenda) {
+        const html = agenda.map(a => `
+            <div class="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-24 h-24 bg-[#f0f9fa] rounded-bl-full -mr-8 -mt-8 z-0"></div>
+                <div class="relative z-10">
+                    <span class="inline-block bg-gray-100 text-gray-600 text-xs font-bold px-3 py-1 rounded-full mb-3">${a.tanggal}</span>
+                    <h3 class="font-bold text-gray-800 text-lg mb-2 leading-tight">${a.judul}</h3>
+                    <div class="flex items-center gap-1 text-[#007f8a] font-semibold text-sm mb-4"><i class="ph-fill ph-check-circle"></i> ${a.kategori}</div>
+                    <div class="flex items-center gap-1 text-gray-500 text-sm"><i class="ph ph-map-pin"></i> ${a.lokasi}</div>
+                </div>
+            </div>
+        `).join('');
+        document.getElementById('container-agenda').innerHTML = html;
+        document.getElementById('page-kegiatan-list').innerHTML = html; 
+    }
+
+    function renderGaleri(galeri) {
+        const html = galeri.map(g => `
+            <div class="rounded-2xl overflow-hidden aspect-square shadow-sm relative group cursor-pointer">
+                <img src="${g}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-colors"></div>
+            </div>
+        `).join('');
+        document.getElementById('container-galeri').innerHTML = html;
+        document.getElementById('page-galeri-list').innerHTML = html; 
+    }
+
+    // ==========================================
+    // 4. RENDER ADMIN PANELS
+    // ==========================================
+    function renderAdminPendaftaran(pendaftaran) {
+        if(!pendaftaran || pendaftaran.length === 0) {
+            document.getElementById('table-pendaftaran').innerHTML = `<tr><td colspan="4" class="p-4 text-center text-gray-500">Tidak ada pendaftaran baru.</td></tr>`;
+            return;
+        }
+        document.getElementById('table-pendaftaran').innerHTML = pendaftaran.map(p => `
+            <tr class="border-b border-gray-50">
+                <td class="p-3 font-medium text-gray-800">${p.nama}</td>
+                <td class="p-3 text-gray-600">${p.kelas}</td>
+                <td class="p-3 text-gray-600"><span class="bg-[#f0f9fa] text-[#007f8a] px-2 py-1 rounded text-xs font-bold">${p.ekskul}</span></td>
+                <td class="p-3">
+                    <button onclick="terimaSiswa(${p.id})" class="text-green-600 hover:bg-green-50 p-1.5 rounded"><i class="ph-fill ph-check-circle text-xl"></i></button>
+                    <button onclick="tolakSiswa(${p.id})" class="text-red-600 hover:bg-red-50 p-1.5 rounded ml-1"><i class="ph-fill ph-x-circle text-xl"></i></button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function renderAdminSliderForm(images) {
+        let html = '';
+        for(let i=0; i<7; i++) {
+            html += `
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Gambar ${i+1}</label>
+                    <input type="text" id="slider-input-${i}" value="${images[i] || ''}" class="w-full border border-gray-300 rounded-lg p-2 outline-none focus:ring-2 focus:ring-[#007f8a] text-sm">
+                </div>
+            `;
+        }
+        document.getElementById('form-slider-inputs').innerHTML = html;
+    }
+
+    function renderAdminPengurus(pengurus) {
+        document.getElementById('table-admin-pengurus').innerHTML = pengurus.map(p => `
+            <tr class="border-b border-gray-50">
+                <td class="p-3">
+                    <img src="${p.foto}" class="w-10 h-10 rounded-full object-cover border border-gray-200" onerror="this.src='https://ui-avatars.com/api/?name=${p.nama}'">
+                </td>
+                <td class="p-3 font-medium text-gray-800">${p.nama}</td>
+                <td class="p-3 text-gray-600">${p.jabatan}</td>
+                <td class="p-3 text-right">
+                    <button onclick="openFormPengurus(${p.id})" class="text-blue-600 hover:bg-blue-50 p-1.5 rounded mr-1"><i class="ph-fill ph-pencil-simple text-lg"></i></button>
+                    <button onclick="handleOptimisticDeletePengurus(${p.id})" class="text-red-600 hover:bg-red-50 p-1.5 rounded"><i class="ph-fill ph-trash text-lg"></i></button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+
+    // ==========================================
+    // 5. OPTIMISTIC UI LOGIC & CRUD
+    // ==========================================
+
+    // --- SLIDER ---
+    function handleOptimisticUpdateSlider(e) {
+        e.preventDefault();
+        const newImages = [];
+        for(let i=0; i<7; i++) {
+            newImages.push(document.getElementById(`slider-input-${i}`).value);
+        }
+        
+        // Optimistic Update
+        const prevData = [...AppState.data.slider_images];
+        AppState.data.slider_images = newImages;
+        renderSlider(newImages);
+        alert("Slider berhasil diperbarui secara lokal!");
+
+        if(IS_PREVIEW) return;
+        fetch(`${GAS_URL}?action=update_slider`, { method: 'POST', body: JSON.stringify({images: newImages}) })
+            .then(res => res.json())
+            .catch(err => {
+                AppState.data.slider_images = prevData;
+                renderSlider(prevData);
+                alert("Gagal menyimpan ke server.");
+            });
+    }
+
+    // --- PENGURUS ---
+    function openFormPengurus(id) {
+        document.getElementById('form-pengurus-wrapper').classList.remove('hidden');
+        if(id) {
+            document.getElementById('title-form-pengurus').innerText = "Edit Pengurus";
+            const p = AppState.data.pengurus.find(x => x.id === id);
+            document.getElementById('p-id').value = p.id;
+            document.getElementById('p-nama').value = p.nama;
+            document.getElementById('p-jabatan').value = p.jabatan;
+            document.getElementById('p-foto').value = p.foto;
+        } else {
+            document.getElementById('title-form-pengurus').innerText = "Tambah Pengurus";
+            document.getElementById('p-id').value = "";
+            document.getElementById('p-nama').value = "";
+            document.getElementById('p-jabatan').value = "";
+            document.getElementById('p-foto').value = "";
+        }
+    }
+    
+    function closeFormPengurus() { document.getElementById('form-pengurus-wrapper').classList.add('hidden'); }
+
+    function handleOptimisticSavePengurus(e) {
+        e.preventDefault();
+        const id = document.getElementById('p-id').value || Date.now();
+        const isEdit = !!document.getElementById('p-id').value;
+        const newPengurus = {
+            id: Number(id),
+            nama: document.getElementById('p-nama').value,
+            jabatan: document.getElementById('p-jabatan').value,
+            foto: document.getElementById('p-foto').value
+        };
+
+        const prevData = [...AppState.data.pengurus];
+
+        if(isEdit) {
+            const idx = AppState.data.pengurus.findIndex(x => x.id === Number(id));
+            AppState.data.pengurus[idx] = newPengurus;
+        } else {
+            AppState.data.pengurus.push(newPengurus);
+        }
+
+        renderPengurus(AppState.data.pengurus);
+        renderAdminPengurus(AppState.data.pengurus);
+        closeFormPengurus();
+
+        if(IS_PREVIEW) return;
+        fetch(`${GAS_URL}?action=save_pengurus`, { method: 'POST', body: JSON.stringify(newPengurus) })
+            .catch(() => { AppState.data.pengurus = prevData; renderPengurus(prevData); renderAdminPengurus(prevData); });
+    }
+
+    function handleOptimisticDeletePengurus(id) {
+        if(!confirm("Hapus pengurus ini?")) return;
+        const prevData = [...AppState.data.pengurus];
+        AppState.data.pengurus = AppState.data.pengurus.filter(p => p.id !== id);
+        
+        renderPengurus(AppState.data.pengurus);
+        renderAdminPengurus(AppState.data.pengurus);
+
+        if(IS_PREVIEW) return;
+        fetch(`${GAS_URL}?action=delete_pengurus`, { method: 'POST', body: JSON.stringify({id: id}) })
+            .catch(() => { AppState.data.pengurus = prevData; renderPengurus(prevData); renderAdminPengurus(prevData); });
+    }
+
+    // --- EKSKUL LOGIC ---
+    function openFormEkskul() { document.getElementById('form-ekskul-wrapper').classList.remove('hidden'); }
+    function closeFormEkskul() { document.getElementById('form-ekskul-wrapper').classList.add('hidden'); }
+    
+    function handleOptimisticSaveEkskul(e) {
+        e.preventDefault();
+        const newEkskul = { id: Date.now(), nama: document.getElementById('e-nama').value.toUpperCase() };
+        AppState.data.ekskul.push(newEkskul);
+        renderEkskulData(AppState.data.ekskul);
+        closeFormEkskul();
+        e.target.reset();
+
+        if(!IS_PREVIEW) fetch(`${GAS_URL}?action=save_ekskul`, { method: 'POST', body: JSON.stringify(newEkskul) });
+    }
+
+    function handleOptimisticDeleteEkskul(id) {
+        if(!confirm("Hapus ekskul ini? Penghapusan ini bersifat permanen.")) return;
+        AppState.data.ekskul = AppState.data.ekskul.filter(x => x.id !== id);
+        renderEkskulData(AppState.data.ekskul);
+
+        if(!IS_PREVIEW) fetch(`${GAS_URL}?action=delete_ekskul`, { method: 'POST', body: JSON.stringify({id: id}) });
+    }
+
+    // --- ABSENSI LOGIC ---
+    function handleOptimisticSaveAbsensi(e) {
+        e.preventDefault();
+        const newAbsen = {
+            id: Date.now(),
+            tanggal: document.getElementById('ab-tanggal').value,
+            pelatih: document.getElementById('ab-pelatih').value,
+            ekskul: document.getElementById('ab-ekskul').value,
+            foto: document.getElementById('ab-foto').value
+        };
+        AppState.data.absensi.unshift(newAbsen);
+        renderAdminAbsensi(AppState.data.absensi);
+        e.target.reset();
+        alert("Absensi berhasil disimpan dan foto bukti telah dicatat!");
+
+        if(!IS_PREVIEW) fetch(`${GAS_URL}?action=save_absensi`, { method: 'POST', body: JSON.stringify(newAbsen) });
+    }
+
+    // --- AGENDA & PENDAFTARAN (Existing) ---
+    function handleOptimisticAddAgenda(e) {
+        e.preventDefault();
+        const newAgenda = {
+            tanggal: document.getElementById('ag-tanggal').value,
+            judul: document.getElementById('ag-judul').value,
+            kategori: document.getElementById('ag-kategori').value,
+            lokasi: document.getElementById('ag-lokasi').value
+        };
+        AppState.data.agenda.unshift(newAgenda);
+        AppState.data.stats.total_kegiatan += 1;
+        renderAgenda(AppState.data.agenda);
+        renderStats(AppState.data.stats);
+        e.target.reset();
+        alert("Agenda ditambahkan!");
+
+        if(!IS_PREVIEW) fetch(`${GAS_URL}?action=add_agenda`, { method: 'POST', body: JSON.stringify(newAgenda) });
+    }
+
+    function submitPendaftaran(e) {
+        e.preventDefault();
+        const newPendaftar = { 
+            id: Date.now(), 
+            nama: document.getElementById('reg-nama').value, 
+            kelas: document.getElementById('reg-kelas').value, 
+            ekskul: document.getElementById('reg-ekskul').value 
+        };
+        closeModal('modal-daftar');
+        e.target.reset();
+        alert("Pendaftaran terkirim!");
+
+        AppState.data.pendaftaran.push(newPendaftar);
+        AppState.data.stats.menunggu_verif += 1;
+        renderAdminPendaftaran(AppState.data.pendaftaran);
+        renderStats(AppState.data.stats);
+
+        if(!IS_PREVIEW) fetch(`${GAS_URL}?action=daftar_ekskul`, { method: 'POST', body: JSON.stringify(newPendaftar) });
+    }
+
+    function terimaSiswa(id) {
+        AppState.data.pendaftaran = AppState.data.pendaftaran.filter(p => p.id !== id);
+        if(AppState.data.stats.menunggu_verif > 0) AppState.data.stats.menunggu_verif -= 1;
+        renderAdminPendaftaran(AppState.data.pendaftaran);
+        renderStats(AppState.data.stats);
+    }
+    function tolakSiswa(id) { terimaSiswa(id); }
+
+    // ==========================================
+    // 6. ROUTER & MODALS
+    // ==========================================
+    function navigate(viewId) {
+        document.querySelectorAll('.spa-view').forEach(el => el.classList.add('hidden'));
+        document.getElementById(`view-${viewId}`).classList.remove('hidden');
+        document.getElementById(`view-${viewId}`).classList.add('block');
+        
+        const navs = ['dashboard', 'ekskul', 'kegiatan', 'galeri'];
+        navs.forEach(nav => {
+            const btn = document.getElementById(`nav-${nav}`);
+            if(btn) btn.className = (nav === viewId) ? "tab-active h-full px-1 pt-1 mt-1 transition-colors" : "tab-inactive h-full px-1 pt-1 mt-1 hover:text-gray-900 transition-colors";
+        });
+        document.getElementById('mobile-menu').classList.add('hidden');
+        window.scrollTo(0,0);
+    }
+
+    function switchAdminTab(tabId) {
+        document.querySelectorAll('.admin-panel').forEach(el => el.classList.add('hidden'));
+        document.getElementById(`adm-${tabId}`).classList.remove('hidden');
+        
+        const tabs = ['pendaftaran', 'slider', 'pengurus', 'agenda', 'ekskul', 'absensi'];
+        tabs.forEach(t => {
+            const btn = document.getElementById(`tab-adm-${t}`);
+            if(t === tabId) {
+                btn.classList.add('border-[#007f8a]', 'text-[#007f8a]');
+                btn.classList.remove('border-transparent', 'text-gray-500');
+            } else {
+                btn.classList.remove('border-[#007f8a]', 'text-[#007f8a]');
+                btn.classList.add('border-transparent', 'text-gray-500');
+            }
+        });
+    }
+
+    function openLoginModal() { document.getElementById('modal-login').classList.remove('hidden'); }
+    function openDaftarEkskulModal() { document.getElementById('modal-daftar').classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function doLogin(e) {
+        e.preventDefault();
+        if (document.getElementById('login-user').value === 'admin' && document.getElementById('login-pass').value === 'edudigital') {
+            AppState.isAdmin = true;
+            closeModal('modal-login');
+            document.getElementById('login-msg').classList.add('hidden');
+            document.getElementById('btn-login-trigger').innerHTML = '<i class="ph ph-user-gear text-lg"></i> Panel';
+            document.getElementById('btn-login-trigger').onclick = () => navigate('admin');
+            navigate('admin'); 
+            switchAdminTab('pendaftaran');
+        } else {
+            document.getElementById('login-msg').classList.remove('hidden');
+        }
+    }
+    function doLogout() {
+        AppState.isAdmin = false;
+        document.getElementById('btn-login-trigger').innerHTML = '<i class="ph ph-shield-check text-lg"></i> Admin';
+        document.getElementById('btn-login-trigger').onclick = openLoginModal;
+        navigate('dashboard');
+    }
+
+    // INIT
+    window.onload = () => {
+        initSWR();
+    };
+</script>
+</body>
+</html>
